@@ -1,0 +1,11 @@
+# Data pribadi peserta (jangan di-commit)
+*.xlsx
+storage/tmp/*
+!storage/tmp/.gitkeep
+
+# Konfigurasi lokal berisi kredensial dan kunci API
+config.php
+
+# Sistem
+.DS_Store
+Thumbs.db
