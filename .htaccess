@@ -1,0 +1,48 @@
+# ---------- Keamanan dasar ----------
+
+# Jangan tampilkan daftar isi folder
+Options -Indexes
+
+# Halaman utama
+DirectoryIndex index.php
+
+# Blokir akses langsung ke file konfigurasi dan skrip setup
+<FilesMatch "^(config\.php|config\.example\.php|install\.php|bootstrap\.php)$">
+    Require all denied
+</FilesMatch>
+
+# Blokir file data dan konfigurasi sensitif
+<FilesMatch "\.(xlsx|sql|log|md|env|bak|ini)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Folder internal tidak boleh diakses dari browser
+    RewriteRule ^(lib|views|storage|\.git)(/|$) - [F,L]
+
+    # Paksa HTTPS (aktifkan jika situs sudah memakai SSL)
+    # RewriteCond %{HTTPS} off
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# Header keamanan tambahan
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Cache untuk aset statis (CSS & JS)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 day"
+    ExpiresByType application/javascript "access plus 1 day"
+</IfModule>
+
+# Batas upload file Excel (hanya berlaku jika PHP dijalankan sebagai modul Apache)
+<IfModule mod_php.c>
+    php_value upload_max_filesize 10M
+    php_value post_max_size 12M
+</IfModule>
