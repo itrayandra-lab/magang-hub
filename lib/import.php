@@ -55,7 +55,7 @@ function suggest_posisi(string $raw, array $posisiList): ?int
 /**
  * Import file Excel untuk satu perusahaan.
  * $map = [posisi_asal => posisi_id]; baris dengan posisi tanpa pemetaan dilewati.
- * Upsert berdasarkan cand_key. Tahap, token, dan nilai TIDAK ikut ditimpa.
+ * Kandidat dengan cand_key yang sudah ada dilewati tanpa mengubah datanya.
  * Kandidat lama yang tidak ada di file dibiarkan.
  */
 function import_peserta(string $path, int $cid, array $map): array
@@ -66,20 +66,19 @@ function import_peserta(string $path, int $cid, array $map): array
     $known = array_flip(array_column(q("SELECT cand_key FROM candidates WHERE company_id = ?", [$cid]), 'cand_key'));
     $before = $known;
     $inFile = [];
-    $stats = ['diimpor' => 0, 'baru' => 0, 'diperbarui' => 0, 'dilewati_kosong' => 0, 'dilewati_posisi' => 0];
+    $stats = [
+        'diimpor' => 0,
+        'dilewati_duplikat' => 0,
+        'dilewati_kosong' => 0,
+        'dilewati_posisi' => 0,
+    ];
 
     $sql = "INSERT INTO candidates
                 (company_id, posisi_id, posisi_asal, cand_key, nama, ipk, jenjang, prodi, univ, telp, email,
                  alamat, pengalaman, disabilitas, waktu_melamar, link_cv)
             VALUES
                 (:company_id, :posisi_id, :posisi_asal, :cand_key, :nama, :ipk, :jenjang, :prodi, :univ, :telp, :email,
-                 :alamat, :pengalaman, :disabilitas, :waktu_melamar, :link_cv)
-            ON DUPLICATE KEY UPDATE
-                posisi_id = VALUES(posisi_id), posisi_asal = VALUES(posisi_asal), nama = VALUES(nama),
-                ipk = VALUES(ipk), jenjang = VALUES(jenjang), prodi = VALUES(prodi), univ = VALUES(univ),
-                telp = VALUES(telp), email = VALUES(email), alamat = VALUES(alamat),
-                pengalaman = VALUES(pengalaman), disabilitas = VALUES(disabilitas),
-                waktu_melamar = VALUES(waktu_melamar), link_cv = VALUES(link_cv)";
+                 :alamat, :pengalaman, :disabilitas, :waktu_melamar, :link_cv)";
     $stmt = db()->prepare($sql);
 
     db()->beginTransaction();
@@ -104,9 +103,11 @@ function import_peserta(string $path, int $cid, array $map): array
             }
 
             $key = $cid . '|' . mb_strtolower($d['email'] !== '' ? $d['email'] : $d['nama']) . '|' . mb_strtolower($raw);
-            isset($known[$key]) ? $stats['diperbarui']++ : $stats['baru']++;
-            $known[$key] = 1;
             $inFile[$key] = true;
+            if (isset($known[$key])) {
+                $stats['dilewati_duplikat']++;
+                continue;
+            }
 
             $stmt->execute([
                 'company_id' => $cid,
@@ -114,6 +115,7 @@ function import_peserta(string $path, int $cid, array $map): array
                 'posisi_asal' => $raw,
                 'cand_key' => $key,
             ] + $d);
+            $known[$key] = 1;
             $stats['diimpor']++;
         }
         db()->commit();

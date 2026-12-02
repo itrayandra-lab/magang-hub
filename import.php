@@ -56,7 +56,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $s = import_peserta($path, $cid, $map);
             unlink($path);
 
-            flash("Import selesai: {$s['diimpor']} kandidat ({$s['baru']} baru, {$s['diperbarui']} diperbarui). "
+            flash("Import selesai: {$s['diimpor']} kandidat baru ditambahkan, "
+                . "{$s['dilewati_duplikat']} kandidat lama/duplikat dilewati tanpa diperbarui. "
                 . "{$s['dilewati_posisi']} baris dilewati karena posisinya tidak dipetakan, "
                 . "{$s['dilewati_kosong']} baris kosong. "
                 . "{$s['tidak_di_file']} kandidat lama tidak ada di file ini dan tidak dihapus.");
@@ -125,7 +126,7 @@ if ($preview === null): ?>
                 <?php $i++; endforeach; ?>
                 </tbody>
             </table></div>
-            <p class="muted small">Peserta dikenali dari email + posisi asal. Import ulang tidak menghapus keputusan atau nilai yang sudah ada.</p>
+            <p class="muted small">Peserta dikenali dari email + posisi asal. Saat import ulang, data yang sudah ada dilewati tanpa diperbarui; hanya peserta baru yang ditambahkan. Keputusan dan nilai yang sudah ada tidak dihapus.</p>
             <button class="primary">Import sekarang</button>
             <a class="btn" href="import.php?c=<?= $cid ?>">Batal</a>
         </form>
