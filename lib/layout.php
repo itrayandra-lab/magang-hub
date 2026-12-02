@@ -7,7 +7,7 @@ function page_start(string $title, string $headerExtra = '', string $nav = ''): 
     $flash = take_flash();
     echo '<!doctype html><html lang="id"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        . '<title>' . e($title) . '</title><link rel="stylesheet" href="assets/style.css"></head><body>';
+        . '<title>' . e($title) . '</title><link rel="stylesheet" href="assets/style.css?v=001"></head><body>';
     echo '<header><h1><a href="index.php">Seleksi Magang</a> ' . $headerExtra . '</h1></header>';
     echo $nav;
     echo '<main>';
@@ -18,7 +18,7 @@ function page_start(string $title, string $headerExtra = '', string $nav = ''): 
 
 function page_end(): void
 {
-    echo '</main><script src="assets/app.js"></script></body></html>';
+    echo '</main><script src="assets/app.js?v=001"></script></body></html>';
 }
 
 /** Tombol aksi approve/tolak sebagai form POST ke api.php. */

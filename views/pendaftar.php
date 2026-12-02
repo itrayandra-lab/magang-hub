@@ -298,5 +298,5 @@ foreach ($D['posisi'] as $p) {
         </footer>
     </div>
 </dialog>
-<script src="assets/kirim-email.js"></script>
-<script src="assets/kirim-wa.js"></script>
+<script src="assets/kirim-email.js?v=001"></script>
+<script src="assets/kirim-wa.js?v=001"></script>
