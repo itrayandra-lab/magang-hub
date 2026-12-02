@@ -20,6 +20,8 @@ $ddl = [
     id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     nama VARCHAR(150) NOT NULL,
     ambang_admin DECIMAL(4,2) NOT NULL DEFAULT 7.00,
+    email_subjek VARCHAR(255) NULL,
+    email_isi TEXT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uq_company_nama (nama)
 ) $opt",
@@ -91,6 +93,28 @@ $ddl = [
     PRIMARY KEY (candidate_id, panelis_id),
     CONSTRAINT fk_nw_candidate FOREIGN KEY (candidate_id) REFERENCES candidates(id) ON DELETE CASCADE,
     CONSTRAINT fk_nw_panelis FOREIGN KEY (panelis_id) REFERENCES panelis(id) ON DELETE CASCADE
+) $opt",
+"CREATE TABLE IF NOT EXISTS email_batch (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    company_id INT UNSIGNED NOT NULL,
+    subjek VARCHAR(255) NOT NULL,
+    isi TEXT NOT NULL,
+    total INT UNSIGNED NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_eb_company (company_id),
+    CONSTRAINT fk_eb_company FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE
+) $opt",
+
+"CREATE TABLE IF NOT EXISTS email_penerima (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    batch_id INT UNSIGNED NOT NULL,
+    email VARCHAR(191) NOT NULL,
+    nama VARCHAR(150) NOT NULL,
+    status ENUM('antre','terkirim','gagal') NOT NULL DEFAULT 'antre',
+    error VARCHAR(500) NULL,
+    dikirim_at TIMESTAMP NULL,
+    KEY idx_ep_batch_status (batch_id, status),
+    CONSTRAINT fk_ep_batch FOREIGN KEY (batch_id) REFERENCES email_batch(id) ON DELETE CASCADE
 ) $opt",
 ];
 foreach ($ddl as $sql) {

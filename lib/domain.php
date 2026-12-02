@@ -27,6 +27,23 @@ function cand_of(int $cid, int $candId): array
         ?? throw new RuntimeException('Kandidat tidak ditemukan.');
 }
 
+/** Pendaftar perusahaan, difilter tahap ('semua' = tanpa filter) dan posisi (0 = semua). */
+function kandidat_pendaftar(int $cid, string $tahap, int $posisi): array
+{
+    $sql = "SELECT c.*, po.nama AS posisi_nama FROM candidates c
+            JOIN posisi po ON po.id = c.posisi_id WHERE c.company_id = ?";
+    $p = [$cid];
+    if ($tahap !== 'semua') {
+        $sql .= " AND c.tahap = ?";
+        $p[] = $tahap;
+    }
+    if ($posisi > 0) {
+        $sql .= " AND c.posisi_id = ?";
+        $p[] = $posisi;
+    }
+    return q($sql . " ORDER BY c.id", $p);
+}
+
 /** Peta nilai [candidate_id][panelis_id] = nilai (int) dari tabel penilaian. */
 function nilai_map(string $tabel, int $cid): array
 {
@@ -239,7 +256,7 @@ function simpan_nilai(string $kind, int $candId, int $pid, ?int $nilai): void
 
 /**
  * Perpindahan tahap oleh admin (manual).
- *  administrasi -> psikotes  : semua panelis sudah menilai; link psikotes dibuat
+ *  administrasi -> psikotes  : minimal satu panelis sudah menilai; link psikotes dibuat
  *  psikotes     -> wawancara : nilai psikotes sudah masuk
  *  wawancara    -> diterima  : penilaian wawancara semua panelis sudah lengkap
  *  mana saja    -> ditolak
@@ -261,8 +278,8 @@ function ubah_tahap(int $cid, int $candId, string $ke): string
             if ($t !== 'administrasi') {
                 throw new RuntimeException('Kandidat tidak sedang di tahap administrasi.');
             }
-            if (!$h['adm']['lengkap']) {
-                throw new RuntimeException('Penilaian administrasi belum lengkap dari semua panelis posisi ini.');
+            if ($h['adm']['terisi'] === 0) {
+                throw new RuntimeException('Belum ada panelis yang menilai kandidat ini.');
             }
             $token = $c['psikotes_token'] ?: buat_token();
             ex("UPDATE candidates SET tahap = 'psikotes', psikotes_token = ? WHERE id = ?", [$token, $candId]);

@@ -65,6 +65,42 @@ function addTableSearch() {
 }
 addTableSearch();
 
+// Modal: buka/tutup (klik di luar kotak juga menutup), dan sisipkan teks (mis. {nama}) di posisi kursor
+document.addEventListener('click', (ev) => {
+    const open = ev.target.closest('[data-open]');
+    if (open) return document.getElementById(open.dataset.open).showModal();
+
+    const dlg = ev.target.closest('dialog');
+    if (dlg && (ev.target.closest('[data-close]') || ev.target === dlg)) return dlg.close();
+
+    const ins = ev.target.closest('[data-insert]');
+    if (ins) {
+        const ta = document.getElementById(ins.dataset.target);
+        ta.setRangeText(ins.dataset.insert, ta.selectionStart, ta.selectionEnd, 'end');
+        ta.focus();
+    }
+});
+
+// Pratinjau email: {nama} diganti nama contoh pendaftar, ikut berubah saat mengetik
+function updatePratinjau(id) {
+    const src = document.getElementById(id);
+    if (!src) return;
+    document.querySelectorAll(`[data-preview="${id}"]`).forEach((out) => {
+        const nama = out.closest('[data-sample]').dataset.sample;
+        out.textContent = src.value.split('{nama}').join(nama);
+    });
+}
+document.addEventListener('input', (ev) => {
+    if (ev.target.matches('#email-subjek, #email-isi')) updatePratinjau(ev.target.id);
+});
+document.addEventListener('click', (ev) => {
+    if (ev.target.closest('[data-insert]')) setTimeout(() => updatePratinjau('email-isi'));
+});
+document.addEventListener('DOMContentLoaded', () => {
+    updatePratinjau('email-subjek');
+    updatePratinjau('email-isi');
+});
+
 // Salin link ke clipboard
 document.addEventListener('click', (ev) => {
     const btn = ev.target.closest('[data-copy]');

@@ -10,6 +10,7 @@ if (!$company) {
 
 $tabs = [
     'ringkasan' => 'Ringkasan',
+    'pendaftar' => 'Pendaftar & Email',
     'administrasi' => '1. Administrasi',
     'psikotes' => '2. Psikotes',
     'wawancara' => '3. Wawancara',

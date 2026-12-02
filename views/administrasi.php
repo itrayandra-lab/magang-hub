@@ -10,7 +10,7 @@ $ambang = fmt_num((float)$company['ambang_admin'], 1);
 <div class="section">
     <p class="muted small" style="margin-top:0">
         Panelis menilai setiap kandidat 1–10 lewat halaman panelis masing-masing posisi (tombol “Buka halaman panelis” di tab Posisi &amp; Panelis).
-        Rekomendasi muncul setelah semua panelis posisi itu sudah menilai: rata-rata ≥ <b><?= $ambang ?></b> = lolos.
+        Approve ke psikotes bisa dilakukan setelah minimal satu panelis menilai. Rekomendasi muncul setelah semua panelis posisi itu sudah menilai: rata-rata ≥ <b><?= $ambang ?></b> = lolos.
         Keputusan lolos ke psikotes tetap diambil manual.
     </p>
     <form method="get" class="filters">
@@ -68,7 +68,7 @@ $ambang = fmt_num((float)$company['ambang_admin'], 1);
                 <td class="nowrap">
                     <?php if ($c['tahap'] === 'administrasi'): ?>
                         <?= aksi_form($cid, $id, 'psikotes', $back, 'Approve → Psikotes', 'ok',
-                            !$c['h']['adm']['lengkap'], 'Menunggu penilaian semua panelis') ?>
+                            $c['h']['adm']['terisi'] === 0, 'Menunggu penilaian dari minimal satu panelis') ?>
                         <?= aksi_form($cid, $id, 'ditolak', $back, 'Tolak', 'bad') ?>
                     <?php else: ?>
                         <span class="muted small">–</span>

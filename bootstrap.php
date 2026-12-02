@@ -88,3 +88,5 @@ require_once __DIR__ . '/lib/xlsx.php';
 require_once __DIR__ . '/lib/domain.php';
 require_once __DIR__ . '/lib/import.php';
 require_once __DIR__ . '/lib/layout.php';
+require_once __DIR__ . '/lib/mail.php';
+require_once __DIR__ . '/lib/wa.php';
